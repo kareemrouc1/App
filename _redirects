@@ -1,4 +1,0 @@
-# Netlify Redirects for AppHarbor
-/category.html          /search.html              200
-/app/*                  /app.html?slug=:splat     200
-/download/*             /download.html?slug=:splat 200
