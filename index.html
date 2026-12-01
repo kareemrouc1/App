@@ -198,7 +198,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-s
 </section>
 
 <section class="w">
-<div class="pick">
+<div class="pick" id="pick">
 <b>Editor's Featured MOD</b>
 <h2>LingoLeap Plus MOD v7.4.1: All Languages &amp; Offline Mode Unlocked</h2>
 <p>Tested on Android 15: full access to interactive speaking lessons, offline packs, and zero banner interruptions.</p>
@@ -282,6 +282,8 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-s
 <a href="#" id="ts"><span>🔍</span>Search</a>
 </nav>
 
+<!-- Supabase JS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 var d=document,q=d.getElementById('q'),g=d.getElementById('apps'),cat='all',so='r';
@@ -314,45 +316,90 @@ d.getElementById('nf').addEventListener('submit',function(e){
   e.target.reset();
 });
 
-// 2. Dynamic Server Sync (Connect your API endpoint here)
-var API_BASE = ''; // e.g., 'https://your-api.example.com/api'
-function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]})}
+// ============================================================
+// 2. Supabase Sync — كل بيانات التطبيقات وروابطها من Supabase
+// ============================================================
+var SUPABASE_URL      = 'https://YOUR-PROJECT-REF.supabase.co';   // ← ضع رابط مشروعك
+var SUPABASE_ANON_KEY = 'YOUR_PUBLIC_ANON_KEY';                    // ← ضع anon key
+var sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
-async function syncFromServer(){
-  if(!API_BASE) return;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]})}
+
+// كل تطبيق له page_url خاص به من قاعدة البيانات
+// (إن لم يوجد، يتم الرجوع إلى /app.html?slug= كخطة بديلة)
+function pageLink(it){
+  if(it && it.page_url) return esc(it.page_url);
+  return '/app.html?slug=' + encodeURIComponent((it && it.slug) || '');
+}
+
+async function syncFromSupabase(){
+  if(!sb || SUPABASE_URL.indexOf('YOUR-PROJECT-REF') > -1){
+    console.info('Supabase not configured yet — using static fallback.');
+    return;
+  }
   try {
-    var res = await fetch(API_BASE + '/home-mods');
-    if(!res.ok) return;
-    var data = await res.json();
 
-    if(Array.isArray(data.featured) && data.featured.length){
-      var snap = d.getElementById('featured-mods');
-      snap.innerHTML = data.featured.map(function(item){
-        return '<a class="tile" style="--a:'+esc(item.colorA||'#2457F5')+';--b:'+esc(item.colorB||'#6A3DF0')+'" href="/app.html?slug='+encodeURIComponent(item.slug)+'">' +
-               '<span>'+esc(item.icon||'📦')+'</span>' +
-               '<small>v'+esc(item.version)+' · '+esc(item.modBadge)+'</small>' +
-               '<h3>'+esc(item.title)+'</h3>' +
-               '<p>'+esc(item.shortDesc)+'</p></a>';
+    /* ---------- 1) Featured / Suggested MODs ---------- */
+    var fq = await sb.from('mods')
+                   .select('*')
+                   .eq('is_featured', true)
+                   .order('rank', {ascending: true});
+    if(fq.error) throw fq.error;
+
+    if(Array.isArray(fq.data) && fq.data.length){
+      d.getElementById('featured-mods').innerHTML = fq.data.map(function(it){
+        return '<a class="tile" style="--a:'+esc(it.color_a||'#2457F5')+';--b:'+esc(it.color_b||'#6A3DF0')+'" href="'+pageLink(it)+'">' +
+               '<span>'+esc(it.icon||'📦')+'</span>' +
+               '<small>v'+esc(it.version||'')+' · '+esc(it.mod_badge||'MOD')+'</small>' +
+               '<h3>'+esc(it.title||'')+'</h3>' +
+               '<p>'+esc(it.short_desc||it.mod_summary||'')+'</p></a>';
       }).join('');
     }
 
-    if(Array.isArray(data.popular) && data.popular.length){
-      g.innerHTML = data.popular.map(function(app, idx){
-        return '<a class="card" data-c="'+esc(app.category)+'" data-r="'+(idx+1)+'" data-s="'+esc(app.rating||'4.7')+'" data-n="'+esc(app.downloads||'100')+'" href="/app.html?slug='+encodeURIComponent(app.slug)+'">' +
+    /* ---------- 2) Popular MODs ---------- */
+    var pq = await sb.from('mods')
+                    .select('*')
+                    .eq('is_popular', true)
+                    .order('rank', {ascending: true});
+    if(pq.error) throw pq.error;
+
+    if(Array.isArray(pq.data) && pq.data.length){
+      g.innerHTML = pq.data.map(function(app, idx){
+        return '<a class="card" data-c="'+esc(app.category||'')+'" data-r="'+(idx+1)+'" data-s="'+esc(app.rating||'4.7')+'" data-n="'+esc(app.downloads||'100')+'" href="'+pageLink(app)+'">' +
                '<span class="rk">'+(idx+1)+'</span>' +
-               '<i class="ic" style="background:'+esc(app.iconBg||'#DCE8FF')+'">'+esc(app.icon||'📱')+'</i>' +
-               '<div><h3>'+esc(app.title)+'</h3>' +
-               '<p>'+esc(app.modSummary)+' · v'+esc(app.version)+'</p>' +
-               '<small><em>★ '+esc(app.rating||'4.7')+'</em> ('+esc(app.size)+') <span class="mod-tag">'+esc(app.modBadge)+'</span><span class="pl">'+esc(app.minAndroid||'Android 8+')+'</span></small></div>' +
+               '<i class="ic" style="background:'+esc(app.icon_bg||'#DCE8FF')+'">'+esc(app.icon||'📱')+'</i>' +
+               '<div><h3>'+esc(app.title||'')+'</h3>' +
+               '<p>'+esc(app.mod_summary||'')+' · v'+esc(app.version||'')+'</p>' +
+               '<small><em>★ '+esc(app.rating||'4.7')+'</em> ('+esc(app.size||'')+') <span class="mod-tag">'+esc(app.mod_badge||'MOD')+'</span><span class="pl">'+esc(app.min_android||'Android 8+')+'</span></small></div>' +
                '<span class="get">APK</span></a>';
       }).join('');
       run();
     }
+
+    /* ---------- 3) Editor's Pick ---------- */
+    var eq = await sb.from('mods')
+                    .select('*')
+                    .eq('is_editor_pick', true)
+                    .maybeSingle();
+    if(!eq.error && eq.data){
+      var pickEl = d.getElementById('pick');
+      if(pickEl){
+        pickEl.innerHTML =
+          '<b>Editor\'s Featured MOD</b>' +
+          '<h2>'+esc(eq.data.editor_title || eq.data.title || '')+'</h2>' +
+          '<p>'+esc(eq.data.editor_desc || eq.data.short_desc || '')+'</p>' +
+          '<a href="'+pageLink(eq.data)+'">View MOD details &amp; APK</a>';
+      }
+    }
+
   } catch(err) {
-    console.warn('Using static fallback catalog:', err);
+    console.warn('Supabase sync failed — keeping static fallback:', err);
   }
 }
-syncFromServer();
+syncFromSupabase();
+
 })();
 </script>
 </body>

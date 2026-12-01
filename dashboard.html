@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppHarbor · لوحة التحكم</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232457F5'/><text x='50' y='69' font-size='58' text-anchor='middle' fill='white'>A</text></svg>">
+<style>
+:root{
+  --bg:#F5F7FB;--surface:#fff;--ink:#0B1B33;--muted:#56657B;--line:#E2E8F1;
+  --primary:#2457F5;--on:#fff;--soft:#E8EEFF;--danger:#E0245E;--success:#0E9F6E;
+  --warning:#D97706;--star:#E39B00;--shadow:0 1px 2px rgba(11,27,51,.06),0 8px 24px -12px rgba(11,27,51,.18);
+  --badge-bg:#DCFCE7;--badge-ink:#166534;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.hide{display:none!important}
+:focus-visible{outline:3px solid #FF6B35;outline-offset:2px;border-radius:8px}
+
+/* ---------- Login ---------- */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 60% at 80% 0,color-mix(in srgb,var(--primary) 14%,transparent),transparent)}
+.login-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px;width:100%;max-width:420px;box-shadow:var(--shadow)}
+.login-card .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;margin-bottom:22px}
+.login-card .logo i{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--primary);color:var(--on);font-style:normal;font-size:1.1rem}
+.login-card h1{font-size:1.5rem;letter-spacing:-.02em;margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:.92rem;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;border:2px solid var(--line);background:var(--surface);padding:11px 14px;border-radius:11px;font-size:.95rem;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);outline:0}
+.field textarea{resize:vertical;min-height:70px}
+.field small.hint{display:block;color:var(--muted);margin-top:6px;font-size:.78rem;font-weight:500}
+.btn{border:0;cursor:pointer;font-weight:700;padding:12px 20px;border-radius:11px;background:var(--primary);color:var(--on);transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.92}.btn:active{transform:scale(.98)}
+.btn.block{width:100%}
+.btn.ghost{background:var(--soft);color:var(--primary)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.sm{padding:8px 14px;font-size:.85rem;border-radius:9px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.err{background:#FEE2E2;color:#991B1B;border-radius:10px;padding:10px 14px;font-size:.88rem;margin-bottom:12px;border:1px solid #FCA5A5}
+
+/* ---------- Dashboard ---------- */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:10}
+.topbar .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem}
+.topbar .logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--primary);color:var(--on);font-style:normal}
+.topbar .user{display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted)}
+.topbar .user b{color:var(--ink)}
+
+.main{flex:1;padding:24px 20px;max-width:1280px;width:100%;margin-inline:auto}
+.h-title{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.h-title h1{font-size:1.65rem;letter-spacing:-.02em}
+.h-title p{color:var(--muted);font-size:.92rem;margin-top:4px}
+
+.stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin-bottom:20px}
+@media(min-width:800px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.stat .lab{color:var(--muted);font-size:.82rem;font-weight:700}
+.stat .num{font-size:1.8rem;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+.stat.primary .num{color:var(--primary)}
+.stat.success .num{color:var(--success)}
+.stat.warning .num{color:var(--warning)}
+.stat.danger .num{color:var(--danger)}
+
+.toolbar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;box-shadow:var(--shadow)}
+.toolbar input[type="search"]{flex:1;min-width:180px;border:2px solid var(--line);background:var(--bg);padding:10px 14px;border-radius:10px}
+.toolbar input[type="search"]:focus{border-color:var(--primary);outline:0}
+.toolbar select{border:2px solid var(--line);background:var(--bg);padding:10px 12px;border-radius:10px;font-weight:600}
+
+.tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:820px}
+thead th{background:var(--bg);font-size:.78rem;font-weight:800;text-align:right;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--bg)}
+.app-name{display:flex;align-items:center;gap:10px;min-width:220px}
+.app-name .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:1.3rem;flex:none;overflow:hidden}
+.app-name .ic img{width:100%;height:100%;object-fit:cover}
+.app-name h4{font-size:.95rem;line-height:1.25}
+.app-name small{display:block;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:2px}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;color:var(--primary);background:var(--soft);padding:3px 8px;border-radius:6px;display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;direction:ltr}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--primary);margin-left:4px}
+.tag.green{background:var(--badge-bg);color:var(--badge-ink)}
+.tag.orange{background:#FEF3C7;color:#92400E}
+.tag.pink{background:#FCE7F3;color:#9D174D}
+.actions{display:flex;gap:6px;justify-content:flex-end}
+.iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;transition:all .12s}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary);background:var(--soft)}
+.iconbtn.del:hover{border-color:var(--danger);color:var(--danger);background:#FEE2E2}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(11,27,51,.55);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(4px);overflow-y:auto}
+.modal-card{background:var(--surface);border-radius:22px;width:100%;max-width:840px;box-shadow:0 30px 60px -20px rgba(11,27,51,.4);max-height:calc(100vh - 32px);display:flex;flex-direction:column;margin:auto}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex:none}
+.modal-head h2{font-size:1.2rem;letter-spacing:-.01em}
+.modal-body{padding:20px 24px;overflow-y:auto;flex:1}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex:none}
+
+.ftabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.ftabs::-webkit-scrollbar{display:none}
+.ftab{border:0;background:transparent;padding:10px 14px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-size:.9rem}
+.ftab.active{color:var(--primary);border-color:var(--primary)}
+.fsec{display:none}
+.fsec.active{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.fsec .span2{grid-column:1/-1}
+@media(max-width:640px){.fsec{grid-template-columns:1fr}.fsec .span2{grid-column:auto}}
+.check{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--line);border-radius:11px;cursor:pointer;user-select:none;transition:border-color .12s}
+.check:hover{border-color:var(--primary)}
+.check.on{border-color:var(--primary);background:var(--soft)}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+.check .lbl{font-weight:700;font-size:.9rem}
+.check small{display:block;color:var(--muted);font-weight:500;font-size:.78rem;margin-top:2px}
+
+/* ---------- Icon upload ---------- */
+.icon-upload{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.icon-preview{width:96px;height:96px;border-radius:20px;background:#DCE8FF;display:grid;place-items:center;font-size:2.4rem;flex:none;overflow:hidden;border:2px solid var(--line);position:relative}
+.icon-preview img{width:100%;height:100%;object-fit:cover}
+.icon-controls{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px}
+.icon-controls .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.icon-controls small{color:var(--muted);font-size:.78rem}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;display:none}
+.progress.on{display:block}
+.progress > div{height:100%;width:0;background:var(--primary);transition:width .2s}
+
+.preview{border:2px dashed var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.preview .lab{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+
+/* site card css (for previews) */
+.card{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card .ic{flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:15px;font-size:29px;font-style:normal;overflow:hidden}
+.card .ic img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:1.04rem;line-height:1.3}
+.card p{color:var(--muted);font-size:.86rem;line-height:1.4}
+.card small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.76rem;font-weight:700;color:var(--muted)}
+.card small em{font-style:normal;color:var(--star)}
+.card .mod-tag{background:var(--badge-bg);color:var(--badge-ink);border-radius:6px;padding:1px 6px;font-size:.7rem;font-weight:800}
+.card .pl{border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.7rem}
+.card .get{margin-inline-start:auto;flex:none;padding:0 18px;min-height:38px;display:grid;place-items:center;border-radius:999px;background:var(--soft);color:var(--primary);font-weight:800;font-size:.88rem}
+.tile-prev{width:100%;height:150px;border-radius:16px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:2px}
+.tile-prev .tile-icon{font-size:1.8rem;margin-bottom:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;overflow:hidden}
+.tile-prev .tile-icon img{width:100%;height:100%;object-fit:cover}
+.tile-prev h3{font-size:1.05rem}.tile-prev p{opacity:.9;font-size:.82rem}
+.tile-prev small{font-weight:700;opacity:.85;font-size:.72rem}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:.9rem;z-index:100;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);transition:transform .25s ease}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--danger)}
+#toast.ok{background:var(--success)}
+
+.setup-warn{background:#FEF3C7;color:#92400E;padding:14px 20px;text-align:center;font-size:.9rem;font-weight:600;border-bottom:1px solid #FCD34D}
+.setup-warn code{background:#fff;padding:2px 8px;border-radius:6px;font-size:.85rem;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-card">
+    <div class="logo"><i>A</i><span>AppHarbor</span></div>
+    <h1>تسجيل دخول المشرف</h1>
+    <p>أدخل بيانات حسابك في Supabase للوصول إلى لوحة التحكم.</p>
+    <div id="login-err" class="err hide"></div>
+    <form id="login-form">
+      <div class="field"><label for="lg-email">البريد الإلكتروني</label>
+        <input id="lg-email" type="email" required autocomplete="email" placeholder="you@example.com" dir="ltr"></div>
+      <div class="field"><label for="lg-pass">كلمة المرور</label>
+        <input id="lg-pass" type="password" required autocomplete="current-password" placeholder="••••••••" dir="ltr"></div>
+      <button class="btn block" type="submit" id="lg-btn">دخول</button>
+    </form>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app" class="hide">
+
+  <div id="setup-warn" class="setup-warn hide">
+    ⚠️ لم يتم إعداد Supabase بعد — عدّل <code>SUPABASE_URL</code> و <code>SUPABASE_ANON_KEY</code> أعلى ملف JS.
+  </div>
+
+  <header class="topbar">
+    <div class="logo"><i>A</i><span>AppHarbor · لوحة التحكم</span></div>
+    <div class="user">
+      <span id="user-email" dir="ltr"></span>
+      <button class="btn ghost sm" id="logout-btn">خروج</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="h-title">
+      <div>
+        <h1>إدارة البطاقات</h1>
+        <p>أضف وعدّل بطاقات الموقع وروابطها الداخلية وصور أيقوناتها.</p>
+      </div>
+      <button class="btn" id="add-btn">＋ إضافة بطاقة</button>
+    </div>
+
+    <section class="stats">
+      <div class="stat primary"><div class="lab">إجمالي البطاقات</div><div class="num" id="s-total">0</div></div>
+      <div class="stat success"><div class="lab">مميّزة (Suggested)</div><div class="num" id="s-feat">0</div></div>
+      <div class="stat warning"><div class="lab">شائعة (Popular)</div><div class="num" id="s-pop">0</div></div>
+      <div class="stat danger"><div class="lab">اختيار المحرر</div><div class="num" id="s-pick">0</div></div>
+    </section>
+
+    <div class="toolbar">
+      <input type="search" id="t-search" placeholder="🔍 ابحث بالاسم، slug، أو رابط الصفحة...">
+      <select id="t-cat">
+        <option value="">كل التصنيفات</option>
+        <option value="games">MOD Games</option>
+        <option value="prod">Productivity</option>
+        <option value="tools">Tools</option>
+        <option value="edu">Education</option>
+        <option value="media">Video &amp; Audio</option>
+        <option value="photo">Photo Editors</option>
+      </select>
+      <button class="btn ghost sm" id="refresh-btn">↻ تحديث</button>
+    </div>
+
+    <div class="tablewrap">
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>البطاقة</th>
+              <th>التصنيف</th>
+              <th>الرابط الداخلي (page_url)</th>
+              <th>الأقسام</th>
+              <th>الترتيب</th>
+              <th style="text-align:left">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="empty hide">
+        لا توجد بطاقات بعد. اضغط <b>＋ إضافة بطاقة</b> للبدء.
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal hide">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="m-title">إضافة بطاقة جديدة</h2>
+      <button class="iconbtn" id="m-close" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="ftabs">
+        <button class="ftab active" data-tab="basic">المعلومات الأساسية</button>
+        <button class="ftab" data-tab="display">العرض والأيقونة</button>
+        <button class="ftab" data-tab="stats">الإحصائيات</button>
+        <button class="ftab" data-tab="sections">أقسام الموقع</button>
+        <button class="ftab" data-tab="preview">معاينة</button>
+      </div>
+
+      <form id="m-form" novalidate>
+
+        <!-- BASIC -->
+        <div class="fsec active" data-sec="basic">
+          <div class="span2 field"><label for="f-title">اسم التطبيق *</label>
+            <input id="f-title" required placeholder="مثال: FocusFlow Pro MOD"></div>
+          <div class="field"><label for="f-slug">Slug (معرّف فريد) *</label>
+            <input id="f-slug" required placeholder="focusflow-mod" dir="ltr"></div>
+          <div class="field"><label for="f-cat">التصنيف *</label>
+            <select id="f-cat" required>
+              <option value="games">MOD Games</option>
+              <option value="prod">Productivity</option>
+              <option value="tools">Tools</option>
+              <option value="edu">Education</option>
+              <option value="media">Video &amp; Audio</option>
+              <option value="photo">Photo Editors</option>
+            </select></div>
+          <div class="span2 field"><label for="f-page">الرابط الداخلي (page_url) *</label>
+            <input id="f-page" required placeholder="/apps/focusflow-pro-mod-apk/" dir="ltr">
+            <small class="hint">يبدأ بـ <code style="direction:ltr">/</code> أو رابط كامل <code style="direction:ltr">https://...</code></small></div>
+          <div class="field"><label for="f-version">الإصدار</label>
+            <input id="f-version" placeholder="4.12.0" dir="ltr"></div>
+          <div class="field"><label for="f-badge">شارة المود (mod_badge)</label>
+            <input id="f-badge" placeholder="PRO UNLOCKED" dir="ltr"></div>
+          <div class="span2 field"><label for="f-short">الوصف المختصر (short_desc)</label>
+            <textarea id="f-short" placeholder="Full global offline maps & zero ads unlocked."></textarea></div>
+          <div class="span2 field"><label for="f-summary">ملخص المود (mod_summary)</label>
+            <textarea id="f-summary" placeholder="Pro Unlocked · No Ads"></textarea></div>
+        </div>
+
+        <!-- DISPLAY + ICON UPLOAD -->
+        <div class="fsec" data-sec="display">
+
+          <div class="span2 field">
+            <label>أيقونة التطبيق (صورة)</label>
+            <div class="icon-upload">
+              <div class="icon-preview" id="icon-preview">📱</div>
+              <div class="icon-controls">
+                <div class="row-btns">
+                  <input type="file" id="f-iconfile" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" style="display:none">
+                  <button type="button" class="btn ghost sm" id="icon-upload-btn">📤 رفع صورة</button>
+                  <button type="button" class="btn danger sm hide" id="icon-remove-btn">🗑️ إزالة الصورة</button>
+                </div>
+                <div class="progress" id="icon-progress"><div></div></div>
+                <small>PNG · JPG · WEBP · SVG · GIF — حد أقصى <b>2MB</b>. يُفضَّل مربّع (1:1) بحجم 512×512.</small>
+                <input type="hidden" id="f-iconurl">
+              </div>
+            </div>
+          </div>
+
+          <div class="field"><label for="f-icon">إيموجي بديل (يُستخدم إن لم توجد صورة)</label>
+            <input id="f-icon" placeholder="🎯" maxlength="4"></div>
+          <div class="field"><label for="f-iconbg">لون خلفية الأيقونة</label>
+            <input id="f-iconbg" placeholder="#DCE8FF" dir="ltr"></div>
+          <div class="field"><label for="f-size">الحجم (size)</label>
+            <input id="f-size" placeholder="42 MB" dir="ltr"></div>
+          <div class="field"><label for="f-min">أقل إصدار أندرويد (min_android)</label>
+            <input id="f-min" placeholder="Android 8+" dir="ltr"></div>
+        </div>
+
+        <!-- STATS -->
+        <div class="fsec" data-sec="stats">
+          <div class="field"><label for="f-rating">التقييم (rating)</label>
+            <input id="f-rating" type="number" step="0.1" min="0" max="5" placeholder="4.8" dir="ltr"></div>
+          <div class="field"><label for="f-dl">عدد التنزيلات (downloads)</label>
+            <input id="f-dl" type="number" min="0" placeholder="120" dir="ltr"></div>
+          <div class="field"><label for="f-rank">الترتيب (rank)</label>
+            <input id="f-rank" type="number" min="1" placeholder="1" dir="ltr"></div>
+        </div>
+
+        <!-- SECTIONS -->
+        <div class="fsec" data-sec="sections">
+          <label class="check span2" id="chk-feat">
+            <input type="checkbox" id="f-feat">
+            <div><span class="lbl">Suggested / Featured</span><small>يظهر في شريط "Suggested & newly updated MODs" أعلى الصفحة</small></div>
+          </label>
+          <label class="check span2" id="chk-pop">
+            <input type="checkbox" id="f-pop">
+            <div><span class="lbl">Popular MODs</span><small>يظهر في جدول "Popular MOD APKs this week"</small></div>
+          </label>
+          <label class="check span2" id="chk-pick">
+            <input type="checkbox" id="f-pick">
+            <div><span class="lbl">Editor's Pick</span><small>يظهر في قسم البطاقة المميزة</small></div>
+          </label>
+          <div class="field"><label for="f-ca">لون التدرج الأولى</label>
+            <input id="f-ca" placeholder="#2457F5" dir="ltr"></div>
+          <div class="field"><label for="f-cb">لون التدرج الثانية</label>
+            <input id="f-cb" placeholder="#6A3DF0" dir="ltr"></div>
+          <div class="span2 field"><label for="f-et">عنوان Editor's Pick</label>
+            <input id="f-et" placeholder="LingoLeap Plus MOD v7.4.1: All Languages Unlocked"></div>
+          <div class="span2 field"><label for="f-ed">وصف Editor's Pick</label>
+            <textarea id="f-ed"></textarea></div>
+        </div>
+
+        <!-- PREVIEW -->
+        <div class="fsec" data-sec="preview">
+          <div class="span2">
+            <div style="display:grid;gap:16px">
+              <div class="preview">
+                <div class="lab">بطاقة Popular (كما ستظهر)</div>
+                <div class="card" id="prev-card">
+                  <i class="ic" id="prev-card-icon" style="background:#DCE8FF">📱</i>
+                  <div>
+                    <h3>—</h3><p>—</p>
+                    <small><em>★ 4.7</em> (—) <span class="mod-tag">MOD</span><span class="pl">Android 8+</span></small>
+                  </div>
+                  <span class="get">APK</span>
+                </div>
+              </div>
+              <div class="preview">
+                <div class="lab">بطاقة Featured (كما ستظهر)</div>
+                <div class="tile-prev" id="prev-tile" style="background:linear-gradient(135deg,#2457F5,#6A3DF0)">
+                  <div class="tile-icon" id="prev-tile-icon">📦</div>
+                  <small>v— · MOD</small>
+                  <h3>—</h3>
+                  <p>—</p>
+                </div>
+              </div>
+              <div class="preview">
+                <div class="lab">الرابط الداخلي</div>
+                <span class="url" id="prev-url">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="m-cancel">إلغاء</button>
+      <button class="btn" id="m-save">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   ⚙️  الإعداد
+============================================================ */
+const SUPABASE_URL      = 'https://YOUR-PROJECT-REF.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_PUBLIC_ANON_KEY';
+const TABLE             = 'mods';
+const BUCKET            = 'app-icons';
+const MAX_ICON_BYTES    = 2 * 1024 * 1024; // 2MB
+const ALLOWED_TYPES     = ['image/png','image/jpeg','image/webp','image/svg+xml','image/gif'];
+
+const configured = SUPABASE_URL.indexOf('YOUR-PROJECT-REF') === -1
+                && SUPABASE_ANON_KEY.indexOf('YOUR_PUBLIC_ANON_KEY') === -1;
+const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+/* ============================================================
+   Helpers
+============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg, type=''){const t=$('#toast');t.textContent=msg;t.className='show '+type;clearTimeout(t._t);t._t=setTimeout(()=>t.className='',3000);}
+function showErr(msg){const e=$('#login-err');e.textContent=msg;e.classList.remove('hide');}
+function hideErr(){$('#login-err').classList.add('hide');}
+if(!configured) $('#setup-warn')?.classList.remove('hide');
+
+/* ============================================================
+   AUTH
+============================================================ */
+async function initAuth(){
+  if(!sb) return;
+  const {data:{session}} = await sb.auth.getSession();
+  if(session) enterDashboard(session.user); else showLogin();
+}
+function showLogin(){ $('#login').classList.remove('hide'); $('#app').classList.add('hide'); }
+function enterDashboard(user){
+  $('#login').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#user-email').textContent = user?.email || '';
+  loadMods();
+}
+$('#login-form').addEventListener('submit', async (e)=>{
+  e.preventDefault(); hideErr();
+  if(!sb){ showErr('لم يتم إعداد Supabase. عدّل SUPABASE_URL و ANON_KEY.'); return; }
+  const btn = $('#lg-btn'); btn.disabled = true; btn.textContent = 'جاري الدخول...';
+  const {data, error} = await sb.auth.signInWithPassword({
+    email: $('#lg-email').value.trim(),
+    password: $('#lg-pass').value
+  });
+  btn.disabled = false; btn.textContent = 'دخول';
+  if(error){ showErr(error.message); return; }
+  enterDashboard(data.user);
+});
+$('#logout-btn').addEventListener('click', async ()=>{
+  if(sb) await sb.auth.signOut();
+  showLogin(); $('#lg-pass').value = '';
+});
+if(sb) sb.auth.onAuthStateChange((_e, s)=>{ if(!s) showLogin(); });
+
+/* ============================================================
+   DATA
+============================================================ */
+let ALL = [];
+let EDITING_ID = null;
+let PENDING_FILE = null;       // File object to upload on save
+let PENDING_DATAURL = null;    // local preview dataURL
+let REMOVE_ICON = false;       // user wants to remove existing image
+
+async function loadMods(){
+  if(!sb) return;
+  const {data, error} = await sb.from(TABLE).select('*')
+    .order('rank',{ascending:true}).order('created_at',{ascending:false});
+  if(error){ toast('خطأ: '+error.message,'err'); return; }
+  ALL = data || [];
+  renderStats(); renderTable();
+}
+
+function renderStats(){
+  $('#s-total').textContent = ALL.length;
+  $('#s-feat').textContent  = ALL.filter(x=>x.is_featured).length;
+  $('#s-pop').textContent   = ALL.filter(x=>x.is_popular).length;
+  $('#s-pick').textContent  = ALL.filter(x=>x.is_editor_pick).length;
+}
+
+const CAT_LABEL = {games:'MOD Games',prod:'Productivity',tools:'Tools',edu:'Education',media:'Video & Audio',photo:'Photo Editors'};
+
+function iconCellHTML(it){
+  if(it.icon_url) return `<img src="${esc(it.icon_url)}" alt="">`;
+  return esc(it.icon || '📱');
+}
+
+function renderTable(){
+  const q = $('#t-search').value.trim().toLowerCase();
+  const c = $('#t-cat').value;
+  const list = ALL.filter(x=>{
+    if(c && x.category !== c) return false;
+    if(q){
+      const hay = [x.title,x.slug,x.page_url,x.mod_summary,x.short_desc].join(' ').toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  const tb = $('#tbody'); tb.innerHTML = '';
+  $('#empty').classList.toggle('hide', list.length !== 0);
+
+  for(const it of list){
+    const tags = [];
+    if(it.is_featured)   tags.push('<span class="tag green">Featured</span>');
+    if(it.is_popular)    tags.push('<span class="tag orange">Popular</span>');
+    if(it.is_editor_pick)tags.push('<span class="tag pink">Editor\'s Pick</span>');
+    if(!tags.length)     tags.push('<span class="tag" style="background:#F1F5F9;color:#94A3B8">—</span>');
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="app-name">
+          <span class="ic" style="background:${esc(it.icon_bg||'#DCE8FF')}">${iconCellHTML(it)}</span>
+          <div><h4>${esc(it.title||'')}</h4>
+            <small>${esc(it.slug||'')} · v${esc(it.version||'')}</small></div>
+        </div>
+      </td>
+      <td><span class="tag">${esc(CAT_LABEL[it.category]||it.category||'')}</span></td>
+      <td><span class="url" title="${esc(it.page_url||'')}">${esc(it.page_url||'—')}</span></td>
+      <td>${tags.join(' ')}</td>
+      <td>${esc(String(it.rank ?? '—'))}</td>
+      <td style="text-align:left"><div class="actions">
+        <button class="iconbtn" data-edit="${esc(it.id)}" title="تعديل">✏️</button>
+        <button class="iconbtn del" data-del="${esc(it.id)}" title="حذف">🗑️</button>
+      </div></td>`;
+    tb.appendChild(tr);
+  }
+}
+
+$('#tbody').addEventListener('click', async (e)=>{
+  const btnE = e.target.closest('[data-edit]');
+  const btnD = e.target.closest('[data-del]');
+  if(btnE){ const it = ALL.find(x=>x.id === btnE.dataset.edit); if(it) openModal(it); }
+  if(btnD){
+    const it = ALL.find(x=>x.id === btnD.dataset.del); if(!it) return;
+    if(!confirm(`حذف "${it.title}"؟ لا يمكن التراجع.`)) return;
+    // try removing icon file too (best effort)
+    if(it.icon_url) deleteIconFile(it.icon_url).catch(()=>{});
+    const {error} = await sb.from(TABLE).delete().eq('id', it.id);
+    if(error){ toast('فشل الحذف: '+error.message,'err'); return; }
+    toast('تم الحذف ✓','ok'); loadMods();
+  }
+});
+
+$('#t-search').addEventListener('input', renderTable);
+$('#t-cat').addEventListener('change', renderTable);
+$('#refresh-btn').addEventListener('click', ()=>{ loadMods(); toast('تم التحديث','ok'); });
+
+/* ============================================================
+   IMAGE UPLOAD
+============================================================ */
+async function uploadIcon(file, slug){
+  const ext  = (file.name.split('.').pop() || 'png').toLowerCase();
+  const safeSlug = (slug || 'icon').replace(/[^a-z0-9-]/gi,'-').toLowerCase();
+  const path = `icons/${safeSlug}-${Date.now()}.${ext}`;
+
+  const prog = $('#icon-progress'); prog.classList.add('on'); prog.firstElementChild.style.width = '30%';
+
+  const { error } = await sb.storage.from(BUCKET).upload(path, file, {
+    upsert: false, cacheControl: '3600', contentType: file.type
+  });
+  prog.firstElementChild.style.width = '100%';
+  setTimeout(()=>{ prog.classList.remove('on'); prog.firstElementChild.style.width='0'; }, 400);
+
+  if(error) throw error;
+  const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+async function deleteIconFile(url){
+  if(!url || url.indexOf(`/${BUCKET}/`) === -1) return;
+  const path = decodeURIComponent(url.split(`/${BUCKET}/`)[1].split('?')[0]);
+  if(!path) return;
+  await sb.storage.from(BUCKET).remove([path]);
+}
+
+function setIconPreview(src){
+  const el = $('#icon-preview');
+  if(src){
+    el.innerHTML = `<img src="${esc(src)}" alt="">`;
+    el.style.background = '#fff';
+  } else {
+    el.textContent = $('#f-icon').value || '📱';
+    el.style.background = $('#f-iconbg').value || '#DCE8FF';
+  }
+}
+
+$('#icon-upload-btn').addEventListener('click', ()=> $('#f-iconfile').click());
+
+$('#f-iconfile').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!ALLOWED_TYPES.includes(file.type)){ toast('نوع الصورة غير مدعوم','err'); e.target.value=''; return; }
+  if(file.size > MAX_ICON_BYTES){ toast('حجم الصورة أكبر من 2MB','err'); e.target.value=''; return; }
+
+  PENDING_FILE = file;
+  REMOVE_ICON = false;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    PENDING_DATAURL = ev.target.result;
+    setIconPreview(PENDING_DATAURL);
+    $('#icon-remove-btn').classList.remove('hide');
+    updatePreview();
+  };
+  reader.readAsDataURL(file);
+});
+
+$('#icon-remove-btn').addEventListener('click', ()=>{
+  PENDING_FILE = null;
+  PENDING_DATAURL = null;
+  REMOVE_ICON = true;
+  $('#f-iconurl').value = '';
+  $('#f-iconfile').value = '';
+  $('#icon-remove-btn').classList.add('hide');
+  setIconPreview(null);
+  updatePreview();
+});
+
+/* ============================================================
+   MODAL
+============================================================ */
+function openModal(data){
+  EDITING_ID = data?.id || null;
+  PENDING_FILE = null; PENDING_DATAURL = null; REMOVE_ICON = false;
+  $('#m-title').textContent = data ? 'تعديل البطاقة' : 'إضافة بطاقة جديدة';
+  $('#m-form').reset();
+
+  const defaults = {
+    title:'', slug:'', page_url:'', category:'games', version:'',
+    mod_badge:'MOD', short_desc:'', mod_summary:'', icon:'📱',
+    icon_bg:'#DCE8FF', icon_url:'', size:'', min_android:'Android 8+',
+    rating:'4.7', downloads:'100', rank:'99',
+    is_featured:false, is_popular:false, is_editor_pick:false,
+    color_a:'#2457F5', color_b:'#6A3DF0', editor_title:'', editor_desc:''
+  };
+  const v = Object.assign({}, defaults, data || {});
+
+  $('#f-title').value   = v.title || '';
+  $('#f-slug').value    = v.slug || '';
+  $('#f-page').value    = v.page_url || '';
+  $('#f-cat').value     = v.category || 'games';
+  $('#f-version').value = v.version || '';
+  $('#f-badge').value   = v.mod_badge || '';
+  $('#f-short').value   = v.short_desc || '';
+  $('#f-summary').value = v.mod_summary || '';
+  $('#f-icon').value    = v.icon || '';
+  $('#f-iconbg').value  = v.icon_bg || '';
+  $('#f-iconurl').value = v.icon_url || '';
+  $('#f-size').value    = v.size || '';
+  $('#f-min').value     = v.min_android || '';
+  $('#f-rating').value  = v.rating ?? '';
+  $('#f-dl').value      = v.downloads ?? '';
+  $('#f-rank').value    = v.rank ?? '';
+  $('#f-feat').checked  = !!v.is_featured;
+  $('#f-pop').checked   = !!v.is_popular;
+  $('#f-pick').checked  = !!v.is_editor_pick;
+  $('#f-ca').value      = v.color_a || '';
+  $('#f-cb').value      = v.color_b || '';
+  $('#f-et').value      = v.editor_title || '';
+  $('#f-ed').value      = v.editor_desc || '';
+  $('#f-iconfile').value = '';
+
+  $('#icon-remove-btn').classList.toggle('hide', !v.icon_url);
+  setIconPreview(v.icon_url || null);
+
+  syncCheckStyles();
+  switchTab('basic');
+  updatePreview();
+  $('#modal').classList.remove('hide');
+}
+
+function closeModal(){ $('#modal').classList.add('hide'); EDITING_ID = null; }
+function switchTab(name){
+  $$('.ftab').forEach(t=>t.classList.toggle('active', t.dataset.tab === name));
+  $$('.fsec').forEach(s=>s.classList.toggle('active', s.dataset.sec === name));
+  if(name === 'preview') updatePreview();
+}
+$$('.ftab').forEach(t=>t.addEventListener('click', ()=>switchTab(t.dataset.tab)));
+
+function syncCheckStyles(){
+  $$('.check').forEach(lbl=>{
+    const inp = lbl.querySelector('input');
+    lbl.classList.toggle('on', inp.checked);
+  });
+}
+$$('.check input').forEach(inp=>inp.addEventListener('change', syncCheckStyles));
+
+$('#add-btn').addEventListener('click', ()=>openModal(null));
+$('#m-close').addEventListener('click', closeModal);
+$('#m-cancel').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', (e)=>{ if(e.target.id === 'modal') closeModal(); });
+
+$('#m-form').addEventListener('input', updatePreview);
+$('#m-form').addEventListener('change', updatePreview);
+
+/* ============================================================
+   PREVIEW
+============================================================ */
+function getIconSrc(){
+  if(PENDING_DATAURL) return PENDING_DATAURL;
+  if(!REMOVE_ICON && $('#f-iconurl').value) return $('#f-iconurl').value;
+  return null;
+}
+
+function fillIcon(el){
+  const src = getIconSrc();
+  if(src){
+    el.innerHTML = `<img src="${esc(src)}" alt="">`;
+    el.style.background = '#fff';
+  } else {
+    el.textContent = $('#f-icon').value || '📱';
+    el.style.background = $('#f-iconbg').value || '#DCE8FF';
+  }
+}
+
+function updatePreview(){
+  const icon    = $('#f-icon').value || '📱';
+  const iconbg  = $('#f-iconbg').value || '#DCE8FF';
+  const title   = $('#f-title').value || '—';
+  const summary = $('#f-summary').value || $('#f-short').value || '—';
+  const rating  = $('#f-rating').value || '4.7';
+  const size    = $('#f-size').value || '—';
+  const badge   = $('#f-badge').value || 'MOD';
+  const minA    = $('#f-min').value || 'Android 8+';
+  const ca      = $('#f-ca').value || '#2457F5';
+  const cb      = $('#f-cb').value || '#6A3DF0';
+  const version = $('#f-version').value || '';
+  const short   = $('#f-short').value || '—';
+  const url     = $('#f-page').value || '—';
+
+  // card preview
+  const card = $('#prev-card');
+  fillIcon($('#prev-card-icon'));
+  card.querySelector('h3').textContent = title;
+  card.querySelector('p').textContent  = summary + (version ? ' · v'+version : '');
+  card.querySelector('small').innerHTML = `<em>★ ${esc(rating)}</em> (${esc(size)}) <span class="mod-tag">${esc(badge)}</span><span class="pl">${esc(minA)}</span>`;
+
+  // tile preview
+  const tile = $('#prev-tile');
+  tile.style.background = `linear-gradient(135deg,${ca},${cb})`;
+  fillIcon($('#prev-tile-icon'));
+  tile.querySelector('small').textContent = `v${version} · ${badge}`;
+  tile.querySelector('h3').textContent = title;
+  tile.querySelector('p').textContent = short;
+
+  $('#prev-url').textContent = url;
+
+  // keep small icon preview in sync with emoji/color changes
+  if(!PENDING_DATAURL && !$('#f-iconurl').value){
+    $('#icon-preview').textContent = icon;
+    $('#icon-preview').style.background = iconbg;
+  }
+}
+
+/* ============================================================
+   SAVE
+============================================================ */
+$('#m-save').addEventListener('click', async ()=>{
+  if(!sb){ toast('Supabase غير مُعد','err'); return; }
+
+  const payload = {
+    title:         $('#f-title').value.trim(),
+    slug:          $('#f-slug').value.trim(),
+    page_url:      $('#f-page').value.trim(),
+    category:      $('#f-cat').value,
+    version:       $('#f-version').value.trim() || null,
+    mod_badge:     $('#f-badge').value.trim() || 'MOD',
+    short_desc:    $('#f-short').value.trim() || null,
+    mod_summary:   $('#f-summary').value.trim() || null,
+    icon:          $('#f-icon').value.trim() || '📱',
+    icon_bg:       $('#f-iconbg').value.trim() || '#DCE8FF',
+    icon_url:      $('#f-iconurl').value || null,
+    size:          $('#f-size').value.trim() || null,
+    min_android:   $('#f-min').value.trim() || 'Android 8+',
+    rating:        $('#f-rating').value === '' ? 4.7 : Number($('#f-rating').value),
+    downloads:     $('#f-dl').value === '' ? 100 : Number($('#f-dl').value),
+    rank:          $('#f-rank').value === '' ? 99 : Number($('#f-rank').value),
+    is_featured:    $('#f-feat').checked,
+    is_popular:     $('#f-pop').checked,
+    is_editor_pick: $('#f-pick').checked,
+    color_a:       $('#f-ca').value.trim() || '#2457F5',
+    color_b:       $('#f-cb').value.trim() || '#6A3DF0',
+    editor_title:  $('#f-et').value.trim() || null,
+    editor_desc:   $('#f-ed').value.trim() || null,
+    updated_at:    new Date().toISOString()
+  };
+
+  if(!payload.title){ toast('الاسم مطلوب','err'); switchTab('basic'); return; }
+  if(!payload.slug){  toast('الـ slug مطلوب','err'); switchTab('basic'); return; }
+  if(!payload.page_url){ toast('الرابط الداخلي مطلوب','err'); switchTab('basic'); return; }
+  if(!/^(\/|https?:\/\/)/.test(payload.page_url)){
+    toast('page_url يجب أن يبدأ بـ / أو https://','err'); switchTab('basic'); return;
+  }
+
+  const btn = $('#m-save'); btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+
+  try {
+    // 1) Upload pending image
+    if(PENDING_FILE){
+      const oldUrl = $('#f-iconurl').value;
+      const newUrl = await uploadIcon(PENDING_FILE, payload.slug);
+      payload.icon_url = newUrl;
+      // best-effort delete old file (only if it was replaced, not first time)
+      if(oldUrl && oldUrl !== newUrl) deleteIconFile(oldUrl).catch(()=>{});
+    }
+    // 2) Remove image if requested
+    if(REMOVE_ICON && !PENDING_FILE){
+      const oldUrl = $('#f-iconurl').value;
+      payload.icon_url = null;
+      if(oldUrl) deleteIconFile(oldUrl).catch(()=>{});
+    }
+  } catch(err){
+    btn.disabled = false; btn.textContent = 'حفظ';
+    toast('فشل رفع الصورة: '+err.message,'err'); return;
+  }
+
+  // 3) Save row
+  let res = EDITING_ID
+    ? await sb.from(TABLE).update(payload).eq('id', EDITING_ID)
+    : await sb.from(TABLE).insert(payload);
+
+  btn.disabled = false; btn.textContent = 'حفظ';
+
+  if(res.error){
+    if(res.error.code === '23505') toast('الـ slug مستخدم مسبقًا','err');
+    else toast('فشل الحفظ: '+res.error.message,'err');
+    return;
+  }
+  toast('تم الحفظ ✓','ok');
+  closeModal();
+  loadMods();
+});
+
+/* ============================================================
+   BOOT
+============================================================ */
+initAuth();
+</script>
+</body>
+</html>
