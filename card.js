@@ -20,7 +20,7 @@ window.MOD_CARDS = [
     "shortDesc": "All pro widgets, cloud sync & themes unlocked.",
     "popular": true,
     "rank": 1,
-    "editorPick": false,
+    "editorPick": true,
     "editorTitle": "FocusFlow Pro MOD – Editor’s Top Productivity Pick",
     "editorDesc": "All pro widgets, cloud sync & themes unlocked · v4.12.0"
   }
