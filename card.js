@@ -3,7 +3,7 @@ window.MOD_CARDS = [
   {
     "slug": "focusflow-mod",
     "title": "FocusFlow Pro MOD",
-    "pageUrl": "/app.html?slug=focusflow-mod",
+    "pageUrl": "/app.html",
     "iconImage": "assets/icons/focusflow.png",
     "iconBg": "#DCE8FF",
     "category": "prod",
