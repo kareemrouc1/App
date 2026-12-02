@@ -20,8 +20,32 @@ window.MOD_CARDS = [
     "shortDesc": "All pro widgets, cloud sync & themes unlocked.",
     "popular": true,
     "rank": 1,
-    "editorPick": true,
+    "editorPick": false,
     "editorTitle": "FocusFlow Pro MOD – Editor’s Top Productivity Pick",
     "editorDesc": "All pro widgets, cloud sync & themes unlocked · v4.12.0"
+  },
+  {
+    "slug": "hohohoho",
+    "title": "Hohohoho",
+    "pageUrl": "/app.html",
+    "iconImage": "assets/icons/hohohoho.png",
+    "iconBg": "#00FFFF",
+    "category": "tools",
+    "rating": 4.7,
+    "downloads": 100,
+    "size": "36MB",
+    "version": "1.6.0",
+    "modBadge": "PRO UNLOCKED",
+    "minAndroid": "Android 8+",
+    "modSummary": "Pro Unlocked · No Ads",
+    "featured": true,
+    "colorA": "#0F172A",
+    "colorB": "#2457F5",
+    "shortDesc": "Huiyuiiu",
+    "popular": true,
+    "rank": 2,
+    "editorPick": true,
+    "editorTitle": "Huu",
+    "editorDesc": "Yuuu"
   }
 ];

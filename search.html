@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Browse &amp; Search Android MOD APKs – AppHarbor</title>
-<meta name="description" content="Search and filter thousands of tested Android MOD APKs, unlocked games, and patched apps by category, rating, and latest updates.">
-<meta name="robots" content="index, follow">
+<meta name="description" content="Search and filter tested Android MOD APKs, unlocked games, and patched apps by category, rating, and downloads.">
+<!-- Internal search results are thin and endless URL combinations: keep them out of the index, let crawlers follow links -->
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://www.example.com/search.html">
 <meta name="theme-color" content="#2457F5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232457F5'/><text x='50' y='69' font-size='58' text-anchor='middle' fill='white'>A</text></svg>">
 <style>
 :root{--bg:#F5F7FB;--surface:#fff;--ink:#0B1B33;--muted:#56657B;--line:#E2E8F1;--primary:#2457F5;--on:#fff;--accent:#FF6B35;--soft:#E8EEFF;--star:#E39B00;--badge-bg:#DCFCE7;--badge-ink:#166534;--shadow:0 1px 2px rgba(11,27,51,.05),0 10px 28px -14px rgba(11,27,51,.18)}
 @media(prefers-color-scheme:dark){:root{--bg:#0A1220;--surface:#111C30;--ink:#EAF0FA;--muted:#9AA9C0;--line:#1F2D45;--primary:#6B93FF;--on:#06112B;--soft:#16264A;--star:#FFC247;--badge-bg:#133829;--badge-ink:#6EE7B7;--shadow:none}}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .w{max-width:1120px;margin-inline:auto;padding-inline:16px}
@@ -40,7 +42,9 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:i
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
 .card{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-2px);border-color:var(--primary)}
-.ic{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:15px;font-size:28px;font-style:normal}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.ic{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:15px;font-style:normal;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover;display:block}
 .card h3{font-size:1.02rem;line-height:1.3}
 .card p{color:var(--muted);font-size:.85rem;line-height:1.4}
 .card small{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.75rem;font-weight:700;color:var(--muted)}
@@ -49,6 +53,8 @@ select{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:i
 .mod-tag{background:var(--badge-bg);color:var(--badge-ink);border-radius:6px;padding:1px 6px;font-size:.7rem;font-weight:800}
 .get{margin-inline-start:auto;flex:none;padding:0 16px;min-height:36px;display:grid;place-items:center;border-radius:999px;background:var(--soft);color:var(--primary);font-weight:800;font-size:.85rem}
 .empty{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:36px 20px;text-align:center;color:var(--muted);display:none}
+.empty .btn{margin-top:14px}
+.hide{display:none!important}
 .pager{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:8px}
 .pager button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;padding:8px 18px;border-radius:12px;cursor:pointer}
 .pager button:disabled{opacity:.45;cursor:not-allowed}
@@ -79,39 +85,34 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
 <button class="chip" data-c="all" aria-pressed="true">All</button>
 <button class="chip" data-c="games" aria-pressed="false">MOD Games</button>
 <button class="chip" data-c="prod" aria-pressed="false">Productivity</button>
-<button class="chip" data-c="photo" aria-pressed="false">Photo &amp; Video</button>
 <button class="chip" data-c="tools" aria-pressed="false">Tools</button>
-<button class="chip" data-c="media" aria-pressed="false">Music &amp; Audio</button>
 <button class="chip" data-c="edu" aria-pressed="false">Education</button>
+<button class="chip" data-c="media" aria-pressed="false">Video &amp; Audio</button>
+<button class="chip" data-c="photo" aria-pressed="false">Photo Editors</button>
 </div>
 <select id="sort" aria-label="Sort results">
-<option value="popular">Most Popular</option>
-<option value="latest">Recently Updated</option>
-<option value="rating">Highest Rated</option>
+<option value="r">Most popular</option>
+<option value="s">Highest rated</option>
+<option value="n">Most downloads</option>
 </select>
 </div>
 </section>
 
 <div class="meta-bar">
-<span id="result-count">Showing 6 indexed MODs</span>
+<span id="result-count" role="status" aria-live="polite">Loading MODs…</span>
 <span id="active-filter">Category: All</span>
 </div>
 
-<div class="grid" id="results-grid">
-<a class="card" data-c="prod" data-rating="4.8" href="/app.html?slug=focusflow-mod"><i class="ic" style="background:#DCE8FF">🎯</i><div><h3>FocusFlow Pro MOD</h3><p>Pro Unlocked · No Ads · v4.12.0</p><small><em>★ 4.8</em> (42 MB) <span class="mod-tag">PRO UNLOCKED</span><span class="pl">Android 8+</span></small></div><span class="get">APK</span></a>
-<a class="card" data-c="tools" data-rating="4.7" href="/app.html?slug=cashwise-mod"><i class="ic" style="background:#D9F5E6">💵</i><div><h3>CashWise Premium MOD</h3><p>Premium Features · v3.8.2</p><small><em>★ 4.7</em> (31 MB) <span class="mod-tag">PREMIUM</span><span class="pl">Android 9+</span></small></div><span class="get">APK</span></a>
-<a class="card" data-c="edu" data-rating="4.9" href="/app.html?slug=lingoleap-mod"><i class="ic" style="background:#FFE9D9">🗣️</i><div><h3>LingoLeap Plus MOD</h3><p>All Courses · Offline · v7.4.1</p><small><em>★ 4.9</em> (68 MB) <span class="mod-tag">PLUS UNLOCKED</span><span class="pl">Android 8+</span></small></div><span class="get">APK</span></a>
-<a class="card" data-c="games" data-rating="4.6" href="/app.html?slug=pixelpop-mod"><i class="ic" style="background:#EBE0FF">🎮</i><div><h3>PixelPop Unlimited MOD</h3><p>Unlimited Coins · No Ads · v2.19.5</p><small><em>★ 4.6</em> (85 MB) <span class="mod-tag">UNLIMITED</span><span class="pl">Android 7+</span></small></div><span class="get">APK</span></a>
-<a class="card" data-c="media" data-rating="4.7" href="/app.html?slug=tunebox-mod"><i class="ic" style="background:#FFF2C9">🎧</i><div><h3>TuneBox VIP MOD</h3><p>Hi-Fi Audio · Ad-Free · v9.1.0</p><small><em>★ 4.7</em> (54 MB) <span class="mod-tag">VIP MOD</span><span class="pl">Android 8+</span></small></div><span class="get">APK</span></a>
-<a class="card" data-c="photo" data-rating="4.8" href="/app.html?slug=snapnote-mod"><i class="ic" style="background:#E0F4FF">📝</i><div><h3>SnapNote Studio MOD</h3><p>AI Filters · 4K Export · v5.0.4</p><small><em>★ 4.8</em> (73 MB) <span class="mod-tag">NO WATERMARK</span><span class="pl">Android 10+</span></small></div><span class="get">APK</span></a>
-</div>
+<div class="grid" id="results-grid"></div>
 
 <div class="empty" id="empty-state">
-<h3 style="color:var(--ink);margin-bottom:6px">No matching MODs found</h3>
-<p>Try searching with a shorter app name or switch category to "All".</p>
+<h3 id="empty-title" style="color:var(--ink);margin-bottom:6px">No matching MODs found</h3>
+<p id="empty-text">Try a shorter app name or switch the category to "All".</p>
+<button type="button" class="btn" id="reset">Clear search &amp; filters</button>
 </div>
+<noscript><div class="empty" style="display:block"><h3 style="color:var(--ink);margin-bottom:6px">Search needs JavaScript</h3><p>Please enable JavaScript, or <a href="/" style="color:var(--primary);font-weight:700;text-decoration:underline">go back to the home page</a> to browse MODs.</p></div></noscript>
 
-<div class="pager" id="pager">
+<div class="pager hide" id="pager">
 <button type="button" id="prev-page" disabled>← Previous</button>
 <span id="page-info" style="font-size:.9rem;font-weight:700;color:var(--muted)">Page 1</span>
 <button type="button" id="next-page" disabled>Next →</button>
@@ -126,86 +127,103 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
 <p>© 2026 AppHarbor · <a href="/dmca.html" style="text-decoration:underline">DMCA</a> · <a href="/privacy.html" style="text-decoration:underline">Privacy</a> · <a href="/terms.html" style="text-decoration:underline">Terms</a></p>
 </div></footer>
 
+<!-- Same data file used by index.html and app pages -->
+<script src="card.js"></script>
 <script>
 (function(){
-var d = document;
-var params = new URLSearchParams(location.search);
-var qInput = d.getElementById('q');
-var grid = d.getElementById('results-grid');
-var cat = params.get('c') || 'all';
-var page = Math.max(1, parseInt(params.get('page') || '1', 10));
-var API_BASE = ''; // Connect your backend API URL here
+var d=document,PER=12;
+var CATS={all:'All',games:'MOD Games',prod:'Productivity',tools:'Tools',edu:'Education',media:'Video & Audio',photo:'Photo Editors'};
+var SORTS={r:1,s:1,n:1};
+var q=d.getElementById('q'),grid=d.getElementById('results-grid');
 
-var catNames = {all:'All',games:'MOD Games',prod:'Productivity',photo:'Photo & Video',tools:'Android Tools',media:'Music & Audio',edu:'Education'};
-if(params.get('q')) qInput.value = params.get('q');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]})}
 
-function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]})}
-
-function syncUI(){
-  d.querySelectorAll('.chip').forEach(function(b){
-    b.setAttribute('aria-pressed', b.dataset.c === cat);
-  });
-  var label = catNames[cat] || 'All';
-  d.getElementById('active-filter').textContent = 'Category: ' + label;
-  if(cat !== 'all' && !qInput.value.trim()){
-    d.getElementById('page-heading').textContent = label + ' – MOD APKs';
-  } else if(qInput.value.trim()){
-    d.getElementById('page-heading').textContent = 'Search results for "' + qInput.value.trim() + '"';
-  } else {
-    d.getElementById('page-heading').textContent = 'Browse All Android MOD APKs';
-  }
-}
-
-function filterLocal(){
-  syncUI();
-  var v = qInput.value.trim().toLowerCase();
-  var count = 0;
-  d.querySelectorAll('#results-grid .card').forEach(function(c){
-    var ok = (cat === 'all' || c.dataset.c === cat) && (!v || c.textContent.toLowerCase().indexOf(v) > -1);
-    c.style.display = ok ? 'flex' : 'none';
-    if(ok) count++;
-  });
-  d.getElementById('result-count').textContent = 'Showing ' + count + ' indexed MOD' + (count === 1 ? '' : 's');
-  d.getElementById('empty-state').style.display = count === 0 ? 'block' : 'none';
-}
-
-async function fetchFromServer(){
-  syncUI();
-  if(!API_BASE){ filterLocal(); return; }
-  try {
-    var sort = d.getElementById('sort').value;
-    var url = API_BASE + '/search?q=' + encodeURIComponent(qInput.value.trim()) + '&c=' + encodeURIComponent(cat) + '&sort=' + encodeURIComponent(sort) + '&page=' + page;
-    var res = await fetch(url);
-    if(!res.ok) return;
-    var data = await res.json();
-    var items = data.items || [];
-    grid.innerHTML = items.map(function(app){
-      return '<a class="card" data-c="'+esc(app.category)+'" href="/app.html?slug='+encodeURIComponent(app.slug)+'">' +
-             '<i class="ic" style="background:'+esc(app.iconBg||'#DCE8FF')+'">'+esc(app.icon||'📱')+'</i>' +
-             '<div><h3>'+esc(app.title)+'</h3><p>'+esc(app.modSummary)+' · v'+esc(app.version)+'</p>' +
-             '<small><em>★ '+esc(app.rating||'4.7')+'</em> ('+esc(app.size)+') <span class="mod-tag">'+esc(app.modBadge)+'</span><span class="pl">'+esc(app.minAndroid||'Android 8+')+'</span></small></div>' +
-             '<span class="get">APK</span></a>';
-    }).join('');
-    d.getElementById('result-count').textContent = 'Showing ' + items.length + ' of ' + (data.total || items.length) + ' MODs';
-    d.getElementById('empty-state').style.display = items.length === 0 ? 'block' : 'none';
-    d.getElementById('page-info').textContent = 'Page ' + page;
-    d.getElementById('prev-page').disabled = page <= 1;
-    d.getElementById('next-page').disabled = !data.hasMore;
-  } catch(e) {
-    filterLocal();
-  }
-}
-
-d.getElementById('search-form').addEventListener('submit', function(e){ e.preventDefault(); page = 1; fetchFromServer(); });
-qInput.addEventListener('input', function(){ if(!API_BASE) filterLocal(); });
-d.getElementById('sort').addEventListener('change', function(){ page = 1; fetchFromServer(); });
-d.querySelectorAll('.chip').forEach(function(b){
-  b.addEventListener('click', function(){ cat = b.dataset.c; page = 1; fetchFromServer(); });
+// Data: every card from card.js that has a static page
+var items=(Array.isArray(window.MOD_CARDS)?window.MOD_CARDS:[]).filter(function(c){return c&&c.pageUrl}).map(function(c,i){
+  return {c:c,i:i,hay:[c.title,c.modSummary,c.shortDesc,c.modBadge,c.packageName,c.developer,c.version,CATS[c.category]].join(' ').toLowerCase()};
 });
-d.getElementById('prev-page').addEventListener('click', function(){ if(page > 1){ page--; fetchFromServer(); }});
-d.getElementById('next-page').addEventListener('click', function(){ page++; fetchFromServer(); });
 
-fetchFromServer();
+// State from URL (?q=...&c=...&sort=...&page=...)
+var p=new URLSearchParams(location.search);
+var st={q:(p.get('q')||'').trim(),cat:CATS[p.get('c')]?p.get('c'):'all',sort:SORTS[p.get('sort')]?p.get('sort'):'r',page:Math.max(1,parseInt(p.get('page')||'1',10)||1)};
+q.value=st.q;d.getElementById('sort').value=st.sort;
+
+function cardHTML(it){
+  var a=it.c;
+  return '<a class="card" href="'+esc(a.pageUrl)+'">'+
+    '<i class="ic" style="background:'+esc(a.iconBg||'#DCE8FF')+'"><img src="'+esc(a.iconImage||'')+'" alt="" loading="lazy" width="60" height="60"></i>'+
+    '<div><h3>'+esc(a.title||'')+'</h3>'+
+    '<p>'+esc(a.modSummary||'')+' · v'+esc(a.version||'')+'</p>'+
+    '<small><em>★ '+esc(a.rating||'4.7')+'</em> ('+esc(a.size||'')+') <span class="mod-tag">'+esc(a.modBadge||'MOD')+'</span><span class="pl">'+esc(a.minAndroid||'Android 8+')+'</span></small></div>'+
+    '<span class="get">APK</span></a>';
+}
+
+function num(v){return parseFloat(v)||0}
+function rank(it){return it.c.rank||999}
+function sorter(a,b){
+  var r=0;
+  if(st.sort==='s')r=num(b.c.rating)-num(a.c.rating);
+  else if(st.sort==='n')r=num(b.c.downloads)-num(a.c.downloads);
+  if(r)return r;
+  return rank(a)-rank(b)||a.i-b.i;
+}
+
+function syncUrl(){
+  var o=new URLSearchParams();
+  if(st.q)o.set('q',st.q);
+  if(st.cat!=='all')o.set('c',st.cat);
+  if(st.sort!=='r')o.set('sort',st.sort);
+  if(st.page>1)o.set('page',st.page);
+  try{history.replaceState(null,'',location.pathname+(o.toString()?'?'+o.toString():''))}catch(e){}
+}
+
+function render(){
+  var terms=st.q.toLowerCase().split(/\s+/).filter(Boolean);
+  var list=items.filter(function(it){
+    return (st.cat==='all'||it.c.category===st.cat)&&terms.every(function(t){return it.hay.indexOf(t)>-1});
+  }).sort(sorter);
+  var total=list.length,pages=Math.max(1,Math.ceil(total/PER));
+  if(st.page>pages)st.page=pages;
+  var from=(st.page-1)*PER,to=Math.min(total,from+PER);
+  grid.innerHTML=list.slice(from,to).map(cardHTML).join('');
+
+  var label=CATS[st.cat];
+  d.querySelectorAll('.chip').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===st.cat)});
+  d.getElementById('active-filter').textContent='Category: '+label;
+  d.getElementById('result-count').textContent=total?('Showing '+(from+1)+'–'+to+' of '+total+' MOD'+(total===1?'':'s')):'No MODs found';
+
+  var h=st.q?'Search results for "'+st.q+'"':(st.cat!=='all'?label+' – MOD APKs':'Browse All Android MOD APKs');
+  d.getElementById('page-heading').textContent=h;
+  d.title=(st.q||st.cat!=='all'?h:'Browse & Search Android MOD APKs')+' – AppHarbor';
+
+  var empty=d.getElementById('empty-state');
+  empty.style.display=total?'none':'block';
+  if(!total){
+    var noData=!items.length;
+    d.getElementById('empty-title').textContent=noData?'MOD list unavailable':'No matching MODs found';
+    d.getElementById('empty-text').textContent=noData?'The app list could not be loaded. Please refresh the page.':'Try a shorter app name or switch the category to "All".';
+    d.getElementById('reset').classList.toggle('hide',noData);
+  }
+
+  d.getElementById('pager').classList.toggle('hide',pages<=1);
+  d.getElementById('page-info').textContent='Page '+st.page+' of '+pages;
+  d.getElementById('prev-page').disabled=st.page<=1;
+  d.getElementById('next-page').disabled=st.page>=pages;
+  syncUrl();
+}
+
+function toTop(){d.getElementById('page-heading').scrollIntoView({block:'start'})}
+
+q.addEventListener('input',function(){st.q=q.value.trim();st.page=1;render()});
+d.getElementById('search-form').addEventListener('submit',function(e){e.preventDefault();st.q=q.value.trim();st.page=1;render();q.blur()});
+d.getElementById('sort').addEventListener('change',function(e){st.sort=e.target.value;st.page=1;render()});
+d.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){st.cat=b.dataset.c;st.page=1;render()})});
+d.getElementById('prev-page').addEventListener('click',function(){if(st.page>1){st.page--;render();toTop()}});
+d.getElementById('next-page').addEventListener('click',function(){st.page++;render();toTop()});
+d.getElementById('reset').addEventListener('click',function(){st.q='';st.cat='all';st.sort='r';st.page=1;q.value='';d.getElementById('sort').value='r';render();q.focus()});
+d.addEventListener('keydown',function(e){if(e.key==='/'&&d.activeElement!==q&&d.activeElement.tagName!=='INPUT'&&d.activeElement.tagName!=='SELECT'){e.preventDefault();q.focus()}});
+
+render();
 })();
 </script>
 </body>
