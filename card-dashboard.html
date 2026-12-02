@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppHarbor – لوحة تحكم توليد وتعديل card.js</title>
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --ink: #0B1B33;
+    --muted: #5A6B82;
+    --line: #DCE3EE;
+    --primary: #2457F5;
+    --primary-hover: #1A44C8;
+    --accent: #FF6B35;
+    --success: #16A34A;
+    --danger: #DC2626;
+    --soft: #EEF3FF;
+    --radius: 14px;
+    --shadow: 0 4px 20px -6px rgba(11, 27, 51, 0.1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0A1220;
+      --surface: #111C30;
+      --ink: #EAF0FA;
+      --muted: #9AA9C0;
+      --line: #1F2D45;
+      --primary: #6B93FF;
+      --primary-hover: #85A6FF;
+      --soft: #16264A;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
+  .brand span.logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .status-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--soft);
+    color: var(--primary);
+  }
+  .status-pill.ok {
+    background: #DCFCE7;
+    color: #166534;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .panel h2 {
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+  .panel p.desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 18px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .field label {
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--primary);
+    border-color: transparent;
+  }
+  input[type="color"] {
+    width: 100%;
+    height: 40px;
+    padding: 2px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    cursor: pointer;
+  }
+  .color-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .toggles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .toggles { grid-template-columns: 1fr; }
+  }
+  .toggle-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-card input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+  }
+  .toggle-card span {
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-soft { background: var(--soft); color: var(--primary); }
+  .btn-outline { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+  .app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .app-item {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .app-item.editing {
+    border: 2px solid var(--primary);
+  }
+  .app-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .app-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #0B1B33;
+    flex-shrink: 0;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--soft);
+    color: var(--primary);
+  }
+  .badge.editor { background: #FFF0E8; color: #C2410C; }
+  .badge.feat { background: #DCFCE7; color: #166534; }
+
+  .preview-box {
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--bg);
+    margin-bottom: 16px;
+  }
+  .preview-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    direction: ltr;
+    text-align: left;
+  }
+  .preview-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #0B1B33;
+    flex-shrink: 0;
+  }
+  .code-output {
+    direction: ltr;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    min-height: 260px;
+    background: #0B1220;
+    color: #E2E8F0;
+    border-radius: 12px;
+    padding: 14px;
+    resize: vertical;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: #0B1B33;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="logo">A</span>
+    <span>لوحة تحكم AppHarbor — <code>card.js</code></span>
+    <span class="status-pill" id="sourceStatus">جاري التحميل...</span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-soft" id="reloadLocalBtn" title="إعادة قراءة card.js الموجود في نفس المجلد">🔄 تحديث من card.js المحلي</button>
+    <label class="btn btn-outline" style="cursor:pointer">
+      📂 استيراد ملف آخر
+      <input type="file" id="importFile" accept=".js,.json" hidden>
+    </label>
+    <button type="button" class="btn btn-soft" id="copyCodeBtn">📋 نسخ الكود</button>
+    <button type="button" class="btn btn-success" id="downloadBtn">⬇️ تحميل card.js</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Right Column: Form -->
+  <div class="panel">
+    <h2 id="formHeading">إضافة / تعديل تطبيق</h2>
+    <p class="desc">يتم جلب البيانات تلقائياً من <code>./card.js</code> الموجود في نفس المجلد لتعديله أو الإضافة عليه.</p>
+
+    <form id="appForm">
+      <input type="hidden" id="editIndex" value="-1">
+
+      <div class="section-title">1. البيانات الأساسية والروابط</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="title">اسم التطبيق (Title) *</label>
+          <input type="text" id="title" required placeholder="FocusFlow Pro MOD">
+        </div>
+        <div class="field">
+          <label for="slug">المعرّف الفريد (Slug) *</label>
+          <input type="text" id="slug" required placeholder="focusflow-mod" dir="ltr">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pageUrl">رابط صفحة التطبيق (pageUrl)</label>
+          <input type="text" id="pageUrl" placeholder="/app.html?slug=focusflow-mod" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="iconImage">مسار أيقونة التطبيق (iconImage)</label>
+          <input type="text" id="iconImage" placeholder="assets/icons/focusflow.png" dir="ltr">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="category">القسم (Category)</label>
+          <select id="category">
+            <option value="games">MOD Games (games)</option>
+            <option value="prod" selected>Productivity (prod)</option>
+            <option value="tools">Tools (tools)</option>
+            <option value="edu">Education (edu)</option>
+            <option value="media">Video & Audio (media)</option>
+            <option value="photo">Photo Editors (photo)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="version">الإصدار (Version)</label>
+          <input type="text" id="version" placeholder="4.12.0" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="size">الحجم (Size)</label>
+          <input type="text" id="size" placeholder="42 MB" dir="ltr">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="rating">التقييم (Rating)</label>
+          <input type="number" id="rating" step="0.1" min="1" max="5" value="4.8" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="downloads">مؤشر التحميلات (Downloads)</label>
+          <input type="number" id="downloads" value="120" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="minAndroid">إصدار أندرويد (minAndroid)</label>
+          <input type="text" id="minAndroid" value="Android 8+" dir="ltr">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="modBadge">شارة التعديل (modBadge)</label>
+          <input type="text" id="modBadge" value="PRO UNLOCKED" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="modSummary">ملخص التعديل (modSummary)</label>
+          <input type="text" id="modSummary" value="Pro Unlocked · No Ads" dir="ltr">
+        </div>
+      </div>
+
+      <div class="section-title">2. أماكن الظهور في الصفحة الرئيسية</div>
+      <div class="toggles">
+        <label class="toggle-card">
+          <input type="checkbox" id="featured" checked>
+          <span>قسم المقترحة (Featured)</span>
+        </label>
+        <label class="toggle-card">
+          <input type="checkbox" id="popular" checked>
+          <span>الأكثر شعبية (Popular)</span>
+        </label>
+        <label class="toggle-card">
+          <input type="checkbox" id="editorPick">
+          <span>اختيار المحرر (Editor Pick)</span>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="rank">الترتيب في Popular (Rank)</label>
+          <input type="number" id="rank" value="1" min="1" dir="ltr">
+        </div>
+        <div class="field">
+          <label for="iconBg">لون خلفية الأيقونة (iconBg)</label>
+          <div class="color-row">
+            <input type="color" id="iconBgPicker" value="#DCE8FF">
+            <input type="text" id="iconBg" value="#DCE8FF" dir="ltr">
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">3. إعدادات بطاقة المقترحة (Featured Tile)</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="colorA">لون التدرج الأول (colorA)</label>
+          <div class="color-row">
+            <input type="color" id="colorAPicker" value="#2457F5">
+            <input type="text" id="colorA" value="#2457F5" dir="ltr">
+          </div>
+        </div>
+        <div class="field">
+          <label for="colorB">لون التدرج الثاني (colorB)</label>
+          <div class="color-row">
+            <input type="color" id="colorBPicker" value="#6A3DF0">
+            <input type="text" id="colorB" value="#6A3DF0" dir="ltr">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="shortDesc">الوصف المختصر للبطاقة المميزة (shortDesc)</label>
+        <input type="text" id="shortDesc" value="All pro widgets, cloud sync & themes unlocked." dir="ltr">
+      </div>
+
+      <div class="section-title">4. إعدادات قسم اختيار المحرر (Editor's Pick)</div>
+      <div class="field">
+        <label for="editorTitle">عنوان اختيار المحرر (editorTitle)</label>
+        <input type="text" id="editorTitle" placeholder="FocusFlow Pro MOD – Editor’s Top Productivity Pick" dir="ltr">
+      </div>
+      <div class="field">
+        <label for="editorDesc">وصف اختيار المحرر (editorDesc)</label>
+        <input type="text" id="editorDesc" placeholder="All pro widgets, cloud sync & themes unlocked · v4.12.0" dir="ltr">
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+        <button type="submit" class="btn btn-primary" id="saveBtn">💾 حفظ التطبيق في القائمة</button>
+        <button type="button" class="btn btn-outline" id="newBtn">➕ تطبيق جديد</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Left Column: List, Preview & Generated Code -->
+  <div style="display:flex; flex-direction:column; gap:20px;">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>التطبيقات داخل الملف (<span id="countSpan">0</span>)</h2>
+        <button type="button" class="btn btn-soft btn-sm" id="reloadLocalBtn2">إعادة التحميل من ./card.js</button>
+      </div>
+      <p class="desc">اضغط «تعديل» على أي تطبيق لتحديث بياناته، أو «تعيين كاختيار المحرر» لتفعيله فوراً.</p>
+      <div class="app-list" id="appList"></div>
+
+      <div class="section-title">معاينة حية للبطاقة (Live Preview)</div>
+      <div class="preview-box" id="livePreview"></div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>الكود النهائي لملف <code>card.js</code></h2>
+        <button type="button" class="btn btn-success btn-sm" id="downloadBtn2">⬇️ تحميل card.js</button>
+      </div>
+      <p class="desc">بعد التحميل، استبدل ملف <code>card.js</code> الموجود في نفس المجلد.</p>
+      <textarea id="codeOutput" class="code-output" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- تحميل ملف card.js الموجود في نفس المجلد مباشرة -->
+<script src="./card.js"></script>
+<script>
+(function() {
+  const FALLBACK_DATA = [
+    {
+      slug: 'focusflow-mod',
+      title: 'FocusFlow Pro MOD',
+      pageUrl: '/app.html?slug=focusflow-mod',
+      iconImage: 'assets/icons/focusflow.png',
+      iconBg: '#DCE8FF',
+      category: 'prod',
+      rating: 4.8,
+      downloads: 120,
+      size: '42 MB',
+      version: '4.12.0',
+      modBadge: 'PRO UNLOCKED',
+      minAndroid: 'Android 8+',
+      modSummary: 'Pro Unlocked · No Ads',
+      featured: true,
+      colorA: '#2457F5',
+      colorB: '#6A3DF0',
+      shortDesc: 'All pro widgets, cloud sync & themes unlocked.',
+      popular: true,
+      rank: 1,
+      editorPick: true,
+      editorTitle: 'FocusFlow Pro MOD – Editor’s Top Productivity Pick',
+      editorDesc: 'All pro widgets, cloud sync & themes unlocked · v4.12.0'
+    }
+  ];
+
+  let cards = [];
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function setStatus(text, isOk) {
+    const el = $('sourceStatus');
+    el.textContent = text;
+    el.classList.toggle('ok', !!isOk);
+  }
+
+  // قراءة مصفوفة window.MOD_CARDS التي تم تحميلها من ./card.js
+  function loadFromLocalCardJs(notify) {
+    if (typeof window.MOD_CARDS !== 'undefined' && Array.isArray(window.MOD_CARDS) && window.MOD_CARDS.length > 0) {
+      cards = JSON.parse(JSON.stringify(window.MOD_CARDS));
+      setStatus('✓ تم التحميل من ./card.js (' + cards.length + ')', true);
+      if (notify) showToast('تم جلب البيانات من ملف card.js الموجود في نفس المجلد');
+    } else {
+      cards = JSON.parse(JSON.stringify(FALLBACK_DATA));
+      setStatus('⚠️ لم يُعثر على card.js — وضع افتراضي', false);
+      if (notify) showToast('لم يتم العثور على ./card.js، تم تحميل بيانات افتراضية');
+    }
+    fillForm(cards[0], 0);
+  }
+
+  // إعادة حقن <script src="./card.js?t=..."> لقراءة أحدث نسخة من المجلد بدون كاش
+  function reloadScriptFromFolder() {
+    window.MOD_CARDS = undefined;
+    const oldScript = document.getElementById('dynamic-card-script');
+    if (oldScript) oldScript.remove();
+
+    const s = document.createElement('script');
+    s.id = 'dynamic-card-script';
+    s.src = './card.js?t=' + Date.now();
+    s.onload = () => loadFromLocalCardJs(true);
+    s.onerror = () => {
+      setStatus('⚠️ تعذر قراءة ./card.js', false);
+      showToast('تعذر العثور على card.js في نفس المجلد');
+    };
+    document.body.appendChild(s);
+  }
+
+  function syncColor(pickerId, textId) {
+    $(pickerId).addEventListener('input', e => {
+      $(textId).value = e.target.value.toUpperCase();
+      updateLivePreview();
+    });
+    $(textId).addEventListener('input', e => {
+      if (/^#[0-9A-Fa-f]{6}$/.test(e.target.value)) {
+        $(pickerId).value = e.target.value;
+      }
+      updateLivePreview();
+    });
+  }
+  syncColor('iconBgPicker', 'iconBg');
+  syncColor('colorAPicker', 'colorA');
+  syncColor('colorBPicker', 'colorB');
+
+  $('title').addEventListener('input', () => {
+    if ($('editIndex').value === '-1') {
+      const s = $('title').value.trim().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (s) {
+        $('slug').value = s;
+        $('pageUrl').value = '/app.html?slug=' + s;
+      }
+    }
+    updateLivePreview();
+  });
+
+  $('slug').addEventListener('input', () => {
+    const s = $('slug').value.trim();
+    if (s && $('editIndex').value === '-1') {
+      $('pageUrl').value = '/app.html?slug=' + s;
+    }
+    updateLivePreview();
+  });
+
+  ['version', 'size', 'rating', 'modBadge', 'modSummary', 'minAndroid', 'shortDesc', 'colorA', 'colorB', 'iconBg'].forEach(id => {
+    $(id).addEventListener('input', updateLivePreview);
+  });
+
+  function getFormData() {
+    const slugVal = $('slug').value.trim() || 'app-mod';
+    const titleVal = $('title').value.trim() || 'Untitled MOD';
+    const verVal = $('version').value.trim() || '1.0.0';
+    const shortVal = $('shortDesc').value.trim();
+    const modSumVal = $('modSummary').value.trim();
+
+    return {
+      slug: slugVal,
+      title: titleVal,
+      pageUrl: $('pageUrl').value.trim() || ('/app.html?slug=' + slugVal),
+      iconImage: $('iconImage').value.trim() || 'assets/icons/default.png',
+      iconBg: $('iconBg').value.trim() || '#DCE8FF',
+      category: $('category').value,
+      rating: parseFloat($('rating').value) || 4.7,
+      downloads: parseInt($('downloads').value, 10) || 100,
+      size: $('size').value.trim() || '25 MB',
+      version: verVal,
+      modBadge: $('modBadge').value.trim() || 'MOD',
+      minAndroid: $('minAndroid').value.trim() || 'Android 8+',
+      modSummary: modSumVal || 'Unlocked Features',
+      featured: $('featured').checked,
+      colorA: $('colorA').value.trim() || '#2457F5',
+      colorB: $('colorB').value.trim() || '#6A3DF0',
+      shortDesc: shortVal || modSumVal || 'Unlocked features and enhancements.',
+      popular: $('popular').checked,
+      rank: parseInt($('rank').value, 10) || 1,
+      editorPick: $('editorPick').checked,
+      editorTitle: $('editorTitle').value.trim() || (titleVal + ' – Editor’s Featured MOD'),
+      editorDesc: $('editorDesc').value.trim() || ((shortVal || modSumVal || 'Tested build') + ' · v' + verVal)
+    };
+  }
+
+  function fillForm(app, index) {
+    $('editIndex').value = index;
+    $('formHeading').textContent = index >= 0 ? ('تعديل: ' + app.title) : 'إضافة تطبيق جديد';
+    $('saveBtn').textContent = index >= 0 ? '💾 تحديث بيانات التطبيق' : '💾 إضافة التطبيق للقائمة';
+
+    $('title').value = app.title || '';
+    $('slug').value = app.slug || '';
+    $('pageUrl').value = app.pageUrl || '';
+    $('iconImage').value = app.iconImage || '';
+    $('iconBg').value = app.iconBg || '#DCE8FF';
+    $('iconBgPicker').value = /^#[0-9A-Fa-f]{6}$/.test(app.iconBg) ? app.iconBg : '#DCE8FF';
+    $('category').value = app.category || 'prod';
+    $('rating').value = app.rating ?? 4.8;
+    $('downloads').value = app.downloads ?? 100;
+    $('size').value = app.size || '';
+    $('version').value = app.version || '';
+    $('modBadge').value = app.modBadge || '';
+    $('minAndroid').value = app.minAndroid || 'Android 8+';
+    $('modSummary').value = app.modSummary || '';
+    $('featured').checked = !!app.featured;
+    $('colorA').value = app.colorA || '#2457F5';
+    $('colorAPicker').value = /^#[0-9A-Fa-f]{6}$/.test(app.colorA) ? app.colorA : '#2457F5';
+    $('colorB').value = app.colorB || '#6A3DF0';
+    $('colorBPicker').value = /^#[0-9A-Fa-f]{6}$/.test(app.colorB) ? app.colorB : '#6A3DF0';
+    $('shortDesc').value = app.shortDesc || '';
+    $('popular').checked = !!app.popular;
+    $('rank').value = app.rank ?? 1;
+    $('editorPick').checked = !!app.editorPick;
+    $('editorTitle').value = app.editorTitle || '';
+    $('editorDesc').value = app.editorDesc || '';
+
+    renderList();
+    updateLivePreview();
+  }
+
+  function updateLivePreview() {
+    const app = getFormData();
+    $('livePreview').innerHTML = `
+      <div class="preview-card">
+        <div class="preview-icon" style="background:${app.iconBg}">${app.title.slice(0, 2).toUpperCase()}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:800; font-size:0.98rem;">${app.title}</div>
+          <div style="color:var(--muted); font-size:0.82rem;">${app.modSummary} · v${app.version}</div>
+          <div style="font-size:0.75rem; margin-top:4px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="color:#E39B00; font-weight:700;">★ ${app.rating}</span>
+            <span style="color:var(--muted);">(${app.size})</span>
+            <span style="background:#DCFCE7; color:#166534; padding:1px 6px; border-radius:6px; font-weight:800;">${app.modBadge}</span>
+            <span style="border:1px solid var(--line); padding:0 6px; border-radius:6px; color:var(--muted);">${app.minAndroid}</span>
+          </div>
+        </div>
+        <div style="background:var(--soft); color:var(--primary); padding:6px 14px; border-radius:99px; font-weight:800; font-size:0.82rem;">APK</div>
+      </div>
+      <div style="margin-top:10px; border-radius:14px; padding:14px; color:#fff; direction:ltr; text-align:left; background:linear-gradient(135deg, ${app.colorA}, ${app.colorB});">
+        <div style="font-size:0.72rem; font-weight:700; opacity:0.85;">v${app.version} · ${app.modBadge}</div>
+        <div style="font-weight:800; font-size:1.05rem; margin-top:2px;">${app.title}</div>
+        <div style="font-size:0.82rem; opacity:0.9;">${app.shortDesc}</div>
+      </div>
+    `;
+  }
+
+  function generateCode() {
+    const code = '// card.js
+window.MOD_CARDS = ' + JSON.stringify(cards, null, 2) + ';
+';
+    $('codeOutput').value = code;
+  }
+
+  function renderList() {
+    $('countSpan').textContent = cards.length;
+    const editIdx = parseInt($('editIndex').value, 10);
+    const listEl = $('appList');
+
+    if (!cards.length) {
+      listEl.innerHTML = '<p style="color:var(--muted); font-size:0.86rem;">لا توجد تطبيقات حالياً. أضف تطبيقاً من النموذج.</p>';
+      generateCode();
+      return;
+    }
+
+    listEl.innerHTML = cards.map((app, i) => `
+      <div class="app-item ${editIdx === i ? 'editing' : ''}">
+        <div class="app-meta">
+          <div class="app-dot" style="background:${app.iconBg || '#DCE8FF'}">#${app.rank || (i + 1)}</div>
+          <div>
+            <div style="font-weight:800; font-size:0.94rem;">${app.title} <small style="color:var(--muted); font-weight:600;">(v${app.version})</small></div>
+            <div class="badges">
+              <span class="badge">${app.category}</span>
+              ${app.featured ? '<span class="badge feat">Featured</span>' : ''}
+              ${app.popular ? '<span class="badge">Popular</span>' : ''}
+              ${app.editorPick ? '<span class="badge editor">★ Editor Pick</span>' : ''}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${!app.editorPick ? `<button type="button" class="btn btn-soft btn-sm" onclick="setEditorPick(${i})">تعيين كاختيار المحرر</button>` : ''}
+          <button type="button" class="btn btn-outline btn-sm" onclick="editApp(${i})">تعديل</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteApp(${i})">حذف</button>
+        </div>
+      </div>
+    `).join('');
+
+    generateCode();
+  }
+
+  window.editApp = function(i) {
+    fillForm(cards[i], i);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.deleteApp = function(i) {
+    if (!confirm('هل تريد حذف "' + cards[i].title + '"؟')) return;
+    cards.splice(i, 1);
+    if (parseInt($('editIndex').value, 10) === i) {
+      $('newBtn').click();
+    }
+    renderList();
+    showToast('تم حذف التطبيق');
+  };
+
+  window.setEditorPick = function(i) {
+    cards.forEach((c, idx) => { c.editorPick = (idx === i); });
+    if (parseInt($('editIndex').value, 10) === i) {
+      $('editorPick').checked = true;
+    }
+    renderList();
+    showToast('تم تعيين "' + cards[i].title + '" كاختيار المحرر');
+  };
+
+  $('appForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const data = getFormData();
+    const idx = parseInt($('editIndex').value, 10);
+
+    if (data.editorPick) {
+      cards.forEach(c => { c.editorPick = false; });
+    }
+
+    if (idx >= 0 && idx < cards.length) {
+      cards[idx] = data;
+      showToast('تم تحديث التطبيق بنجاح');
+    } else {
+      cards.push(data);
+      $('editIndex').value = cards.length - 1;
+      showToast('تمت إضافة التطبيق بنجاح');
+    }
+    renderList();
+  });
+
+  $('newBtn').addEventListener('click', function() {
+    fillForm({
+      slug: '',
+      title: '',
+      pageUrl: '',
+      iconImage: 'assets/icons/',
+      iconBg: '#DCE8FF',
+      category: 'prod',
+      rating: 4.8,
+      downloads: 100,
+      size: '35 MB',
+      version: '1.0.0',
+      modBadge: 'PRO UNLOCKED',
+      minAndroid: 'Android 8+',
+      modSummary: 'Pro Unlocked · No Ads',
+      featured: true,
+      colorA: '#2457F5',
+      colorB: '#6A3DF0',
+      shortDesc: '',
+      popular: true,
+      rank: cards.length + 1,
+      editorPick: false,
+      editorTitle: '',
+      editorDesc: ''
+    }, -1);
+  });
+
+  $('reloadLocalBtn').addEventListener('click', reloadScriptFromFolder);
+  $('reloadLocalBtn2').addEventListener('click', reloadScriptFromFolder);
+
+  function downloadFile() {
+    const blob = new Blob([$('codeOutput').value], { type: 'application/javascript;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'card.js';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('تم تحميل ملف card.js');
+  }
+
+  $('downloadBtn').addEventListener('click', downloadFile);
+  $('downloadBtn2').addEventListener('click', downloadFile);
+
+  $('copyCodeBtn').addEventListener('click', function() {
+    navigator.clipboard.writeText($('codeOutput').value).then(() => {
+      showToast('تم نسخ كود card.js إلى الحافظة');
+    });
+  });
+
+  $('importFile').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const text = ev.target.result;
+        const sandbox = {};
+        const fn = new Function('window', text + '; return window.MOD_CARDS;');
+        const parsed = fn(sandbox);
+        if (Array.isArray(parsed) && parsed.length) {
+          cards = parsed;
+          setStatus('✓ تم الاستيراد من ملف (' + cards.length + ')', true);
+          fillForm(cards[0], 0);
+          showToast('تم استيراد ' + cards.length + ' تطبيق من الملف');
+        } else {
+          alert('لم يتم العثور على مصفوفة MOD_CARDS صالحة داخل الملف.');
+        }
+      } catch (err) {
+        alert('خطأ أثناء قراءة الملف: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // التشغيل الأولي من ./card.js الموجود في نفس المجلد
+  loadFromLocalCardJs(false);
+})();
+</script>
+</body>
+</html>
